@@ -51,6 +51,8 @@ Stok awal untuk buku yang belum diopname adalah 0 (belum dihitung), bukan hasil 
 
 Sesi login menggunakan Supabase SSR dengan cookie dan refresh token melalui `proxy.ts`. Server memverifikasi user serta keanggotaan admin sebelum membaca data atau menyimpan opname. RLS melindungi tabel stok dan riwayat; perubahan stok hanya melalui fungsi `record_stock_opname` yang memeriksa hak admin. Penguncian baris dan pemeriksaan versi mencegah perubahan bersamaan menimpa hitungan lama. Riwayat dan stok diperbarui dalam satu transaksi.
 
+Verifikasi/refresh sesi di proxy dibatasi total 5 detik, termasuk retry Supabase. Jika Auth tidak merespons atau sedang bermasalah, permintaan berhenti dengan HTTP 503 dan `Retry-After: 5`, tanpa menghapus cookie sesi yang masih ada. Halaman login tetap dapat dibuka tanpa verifikasi sesi. Respons proxy admin menggunakan `private, no-store`, termasuk setelah pembaruan cookie. Pemeriksaan user dan keanggotaan admin di server tetap berlaku.
+
 Jika muncul konflik stok, muat ulang dan hitung/periksa kembali sebelum menyimpan. Jika koneksi putus saat penyimpanan, periksa stok serta riwayat setelah memuat ulang untuk memastikan apakah pencatatan sudah tersimpan. Pencatatan ini belum terhubung dengan pengurangan stok penjualan otomatis.
 
 Untuk mencabut akses, hapus baris user dari `admin_users` melalui SQL Editor/Table Editor. Jangan membuat kebijakan tulis publik untuk tabel stok atau keanggotaan admin. Integrasi tidak memerlukan service-role key.
